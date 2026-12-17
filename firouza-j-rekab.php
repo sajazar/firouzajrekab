@@ -189,12 +189,17 @@ final class FJR_Plugin {
         if ( empty( $ids ) ) { return; }
         $settings = get_posts( array( 'post_type' => 'fjr_setting', 'post_status' => 'publish', 'post__in' => $ids, 'numberposts' => -1, 'orderby' => 'post__in' ) );
         if ( empty( $settings ) ) { return; }
+        $filter_terms = get_terms( array( 'taxonomy' => 'fjr_setting_cat', 'hide_empty' => false, 'object_ids' => $ids ) );
         echo '<section class="fjr-selector" data-product="' . esc_attr( $product->get_id() ) . '">';
         echo '<h3>انتخاب رکاب</h3><button type="button" class="button fjr-open-selector">مشاهده و انتخاب رکاب</button>';
         echo '<input type="hidden" name="fjr_setting_id" class="fjr-selected-id" value="">';
         echo '<div class="fjr-selected-summary" aria-live="polite"></div>';
         echo '<div class="fjr-modal" hidden><div class="fjr-modal-backdrop"></div><div class="fjr-modal-panel" role="dialog" aria-modal="true" aria-label="انتخاب رکاب">';
-        echo '<button type="button" class="fjr-close" aria-label="بستن">×</button><h3>رکاب مناسب نگین را انتخاب کنید</h3><div class="fjr-cards">';
+        echo '<button type="button" class="fjr-close" aria-label="بستن">×</button><h3>رکاب مناسب نگین را انتخاب کنید</h3>';
+        echo '<div class="fjr-filter-bar"><label class="screen-reader-text" for="fjr-setting-search">جست‌وجوی رکاب</label><input type="search" class="fjr-setting-search" id="fjr-setting-search" placeholder="جست‌وجو بر اساس نام یا کد رکاب…">';
+        echo '<label class="screen-reader-text" for="fjr-setting-category">دسته‌بندی رکاب</label><select class="fjr-setting-category" id="fjr-setting-category"><option value="">همه دسته‌ها</option>';
+        if ( ! is_wp_error( $filter_terms ) ) { foreach ( $filter_terms as $filter_term ) { printf( '<option value="%1$d">%2$s</option>', absint( $filter_term->term_id ), esc_html( $filter_term->name ) ); } }
+        echo '</select><span class="fjr-result-count" aria-live="polite"></span></div><div class="fjr-cards">';
         foreach ( $settings as $setting ) {
             $price = (float) get_post_meta( $setting->ID, '_fjr_price', true );
             $material = get_post_meta( $setting->ID, '_fjr_material', true );
@@ -203,7 +208,9 @@ final class FJR_Plugin {
             $side = absint( get_post_meta( $setting->ID, '_fjr_side_image', true ) );
             $stock = get_post_meta( $setting->ID, '_fjr_stock_status', true );
             $preview = absint( get_post_meta( $product->get_id(), '_fjr_preview_' . $setting->ID, true ) );
-            echo '<article class="fjr-card" data-id="' . esc_attr( $setting->ID ) . '" data-price="' . esc_attr( $price ) . '" data-name="' . esc_attr( $setting->post_title ) . '" data-code="' . esc_attr( $code ) . '" data-preview="' . esc_url( $preview ? wp_get_attachment_image_url( $preview, 'large' ) : '' ) . '">';
+            $setting_terms = get_the_terms( $setting->ID, 'fjr_setting_cat' );
+            $setting_category_ids = ( ! is_wp_error( $setting_terms ) && $setting_terms ) ? wp_list_pluck( $setting_terms, 'term_id' ) : array();
+            echo '<article class="fjr-card" data-id="' . esc_attr( $setting->ID ) . '" data-price="' . esc_attr( $price ) . '" data-name="' . esc_attr( $setting->post_title ) . '" data-code="' . esc_attr( $code ) . '" data-category="' . esc_attr( implode( ',', array_map( 'absint', $setting_category_ids ) ) ) . '" data-preview="' . esc_url( $preview ? wp_get_attachment_image_url( $preview, 'large' ) : '' ) . '">';
             echo '<div class="fjr-card-images">';
             if ( $preview ) { echo wp_get_attachment_image( $preview, 'medium', false, array( 'class' => 'fjr-preview-image' ) ); }
             elseif ( $top ) { echo wp_get_attachment_image( $top, 'medium', false, array( 'class' => 'fjr-preview-image' ) ); }
@@ -259,8 +266,10 @@ final class FJR_Plugin {
             if ( isset( $item['fjr_setting_id'], $item['fjr_setting_price'] ) && isset( $item['data'] ) ) {
                 $base = isset( $item['fjr_base_price'] ) ? (float) $item['fjr_base_price'] : (float) $item['data']->get_price( 'edit' );
                 $setting_id = absint( $item['fjr_setting_id'] );
-                $current_setting_price = (float) get_post_meta( $setting_id, '_fjr_price', true );
-                $item['data']->set_price( $base + max( 0, $current_setting_price ) );
+                // Use the price snapshot captured when the item entered the cart.
+                // This keeps cart display, checkout totals and order metadata consistent.
+                $setting_price = isset( $item['fjr_setting_price'] ) ? (float) $item['fjr_setting_price'] : 0;
+                $item['data']->set_price( $base + max( 0, $setting_price ) );
             }
         }
     }
