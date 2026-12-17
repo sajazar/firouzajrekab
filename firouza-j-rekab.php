@@ -11,12 +11,17 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'FJR_VERSION', '0.1.1' );
-define( 'FJR_FILE', __FILE__ );
-define( 'FJR_DIR', plugin_dir_path( __FILE__ ) );
-define( 'FJR_URL', plugin_dir_url( __FILE__ ) );
+// Prevent duplicate bootstrap when another loader includes this plugin file again.
+if ( defined( 'FJR_BOOTSTRAPPED' ) ) { return; }
+define( 'FJR_BOOTSTRAPPED', true );
+
+if ( ! defined( 'FJR_VERSION' ) ) { define( 'FJR_VERSION', '0.1.1' ); }
+if ( ! defined( 'FJR_FILE' ) ) { define( 'FJR_FILE', __FILE__ ); }
+if ( ! defined( 'FJR_DIR' ) ) { define( 'FJR_DIR', plugin_dir_path( __FILE__ ) ); }
+if ( ! defined( 'FJR_URL' ) ) { define( 'FJR_URL', plugin_dir_url( __FILE__ ) ); }
 require_once FJR_DIR . 'includes/class-fjr-composer.php';
 
+if ( ! class_exists( 'FJR_Plugin', false ) ) {
 final class FJR_Plugin {
     private static $instance = null;
     public static function instance() {
@@ -311,6 +316,7 @@ final class FJR_Plugin {
         $item->add_meta_data( '_fjr_setting_id', absint( $values['fjr_setting_id'] ), true );
     }
 }
+} // End FJR_Plugin class_exists guard.
 add_action( 'plugins_loaded', function() {
     if ( class_exists( 'WooCommerce' ) ) { FJR_Plugin::instance(); }
 }, 20 );
