@@ -34,6 +34,7 @@ final class FJR_Plugin {
         add_filter( 'woocommerce_add_to_cart_validation', array( $this, 'validate_cart_add' ), 10, 3 );
         add_filter( 'woocommerce_add_cart_item_data', array( $this, 'capture_cart_data' ), 10, 3 );
         add_action( 'woocommerce_before_calculate_totals', array( $this, 'apply_cart_price' ), 20 );
+        add_action( 'woocommerce_check_cart_items', array( $this, 'validate_cart_settings' ) );
         add_filter( 'woocommerce_get_item_data', array( $this, 'display_cart_data' ), 10, 2 );
         add_action( 'woocommerce_checkout_create_order_line_item', array( $this, 'save_order_item' ), 10, 4 );
         add_shortcode( 'fj_rekab_selector', array( $this, 'shortcode_selector' ) );
@@ -270,6 +271,18 @@ final class FJR_Plugin {
                 // This keeps cart display, checkout totals and order metadata consistent.
                 $setting_price = isset( $item['fjr_setting_price'] ) ? (float) $item['fjr_setting_price'] : 0;
                 $item['data']->set_price( $base + max( 0, $setting_price ) );
+            }
+        }
+    }
+
+    public function validate_cart_settings() {
+        if ( ! WC()->cart ) { return; }
+        foreach ( WC()->cart->get_cart() as $cart_item ) {
+            if ( empty( $cart_item['fjr_setting_id'] ) ) { continue; }
+            $setting_id = absint( $cart_item['fjr_setting_id'] );
+            if ( 'fjr_setting' !== get_post_type( $setting_id ) || 'publish' !== get_post_status( $setting_id ) || 'outofstock' === get_post_meta( $setting_id, '_fjr_stock_status', true ) ) {
+                wc_add_notice( 'یکی از رکاب‌های انتخاب‌شده دیگر قابل سفارش نیست. لطفاً آن را از سبد خرید حذف کنید و دوباره انتخاب کنید.', 'error' );
+                break;
             }
         }
     }
