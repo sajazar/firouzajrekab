@@ -31,7 +31,7 @@ $(function(){
  canvas.addEventListener('pointerdown',function(e){if(!gem)return;var p=point(e),b=gemBox(),lp=localPoint(p),top=-b.h/2-34,right=b.w/2+26;
   if(Math.hypot(lp.x,lp.y-top)<17){mode='rotate';}
   else if(Math.hypot(lp.x-right,lp.y)<17){mode='skew';}
-  else if(Math.abs(lp.x)<=b.w/2+10&&Math.abs(lp.y)<=b.h/2+10){mode='resize';startScale=scale;startPoint=p;}
+  else if([[-b.w/2,-b.h/2],[b.w/2,-b.h/2],[b.w/2,b.h/2],[-b.w/2,b.h/2]].some(function(q){return Math.hypot(lp.x-q[0],lp.y-q[1])<18;})){mode='resize';startScale=scale;startPoint=p;}
   else{mode='move';offsetX=p.x-x;offsetY=p.y-y;}
   startSkew=skew;canvas.setPointerCapture(e.pointerId);e.preventDefault();
  });
