@@ -106,8 +106,16 @@ final class FJR_Plugin {
         wp_nonce_field( 'fjr_save_product', 'fjr_product_nonce' );
         $selected = get_post_meta( $post->ID, '_fjr_allowed_settings', true );
         if ( ! is_array( $selected ) ) { $selected = array(); }
+        $selected_cats = get_post_meta( $post->ID, '_fjr_allowed_categories', true );
+        $selected_cats = is_array( $selected_cats ) ? array_map( 'absint', $selected_cats ) : array();
+        $terms = get_terms( array( 'taxonomy' => 'fjr_setting_cat', 'hide_empty' => false ) );
+        echo '<p><strong>روش اول: انتخاب دسته‌های مجاز</strong></p><div class="fjr-admin-categories">';
+        if ( ! is_wp_error( $terms ) ) { foreach ( $terms as $term ) {
+            printf( '<label><input type="checkbox" name="fjr_allowed_categories[]" value="%1$d" %2$s> %3$s</label> ', absint( $term->term_id ), checked( in_array( $term->term_id, $selected_cats, true ), true, false ), esc_html( $term->name ) );
+        } }
+        echo '</div><p><strong>روش دوم: انتخاب رکاب‌های مشخص (در صورت انتخاب، بر دسته‌ها اولویت دارد)</strong></p>';
         $settings = get_posts( array( 'post_type' => 'fjr_setting', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC' ) );
-        echo '<p>رکاب‌هایی را که برای این نگین قابل انتخاب هستند مشخص کنید. برای انتخاب چند مورد از Ctrl یا Command استفاده کنید.</p>';
+        echo '<p>برای انتخاب چند مورد از Ctrl یا Command استفاده کنید.</p>';
         echo '<select name="fjr_allowed_settings[]" multiple="multiple" style="width:100%;min-height:190px">';
         foreach ( $settings as $setting ) {
             $code = get_post_meta( $setting->ID, '_fjr_code', true );
@@ -139,6 +147,19 @@ final class FJR_Plugin {
         if ( ! current_user_can( 'edit_post', $post_id ) ) { return; }
         $ids = isset( $_POST['fjr_allowed_settings'] ) ? array_values( array_unique( array_filter( array_map( 'absint', (array) wp_unslash( $_POST['fjr_allowed_settings'] ) ) ) ) ) : array();
         update_post_meta( $post_id, '_fjr_allowed_settings', $ids );
+        $cats = isset( $_POST['fjr_allowed_categories'] ) ? array_values( array_unique( array_filter( array_map( 'absint', (array) wp_unslash( $_POST['fjr_allowed_categories'] ) ) ) ) ) : array();
+        update_post_meta( $post_id, '_fjr_allowed_categories', $cats );
+    }
+
+    private function get_allowed_setting_ids( $product_id ) {
+        $ids = get_post_meta( $product_id, '_fjr_allowed_settings', true );
+        if ( is_array( $ids ) && ! empty( $ids ) ) { return array_values( array_unique( array_map( 'absint', $ids ) ) ); }
+        $cats = get_post_meta( $product_id, '_fjr_allowed_categories', true );
+        if ( ! is_array( $cats ) || empty( $cats ) ) { return array(); }
+        return array_map( 'absint', get_posts( array(
+            'post_type' => 'fjr_setting', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids',
+            'tax_query' => array( array( 'taxonomy' => 'fjr_setting_cat', 'field' => 'term_id', 'terms' => array_map( 'absint', $cats ) ) ),
+        ) ) );
     }
 
     public function admin_assets( $hook ) {
@@ -158,9 +179,9 @@ final class FJR_Plugin {
     public function render_selector() {
         global $product;
         if ( ! $product instanceof WC_Product ) { return; }
-        $ids = get_post_meta( $product->get_id(), '_fjr_allowed_settings', true );
-        if ( ! is_array( $ids ) || empty( $ids ) ) { return; }
-        $settings = get_posts( array( 'post_type' => 'fjr_setting', 'post_status' => 'publish', 'post__in' => array_map( 'absint', $ids ), 'numberposts' => -1, 'orderby' => 'post__in' ) );
+        $ids = $this->get_allowed_setting_ids( $product->get_id() );
+        if ( empty( $ids ) ) { return; }
+        $settings = get_posts( array( 'post_type' => 'fjr_setting', 'post_status' => 'publish', 'post__in' => $ids, 'numberposts' => -1, 'orderby' => 'post__in' ) );
         if ( empty( $settings ) ) { return; }
         echo '<section class="fjr-selector" data-product="' . esc_attr( $product->get_id() ) . '">';
         echo '<h3>انتخاب رکاب</h3><button type="button" class="button fjr-open-selector">مشاهده و انتخاب رکاب</button>';
@@ -197,8 +218,8 @@ final class FJR_Plugin {
     }
 
     public function validate_cart_add( $passed, $product_id, $quantity ) {
-        $allowed = get_post_meta( $product_id, '_fjr_allowed_settings', true );
-        if ( ! is_array( $allowed ) || empty( $allowed ) ) { return $passed; }
+        $allowed = $this->get_allowed_setting_ids( $product_id );
+        if ( empty( $allowed ) ) { return $passed; }
         $setting_id = isset( $_POST['fjr_setting_id'] ) ? absint( wp_unslash( $_POST['fjr_setting_id'] ) ) : 0;
         if ( ! $setting_id || ! in_array( $setting_id, array_map( 'absint', $allowed ), true ) ) {
             wc_add_notice( 'برای این نگین باید یک رکاب مجاز انتخاب کنید.', 'error' ); return false;
@@ -210,8 +231,8 @@ final class FJR_Plugin {
     }
 
     public function capture_cart_data( $cart_item_data, $product_id, $variation_id ) {
-        $allowed = get_post_meta( $product_id, '_fjr_allowed_settings', true );
-        if ( ! is_array( $allowed ) || empty( $allowed ) || empty( $_POST['fjr_setting_id'] ) ) { return $cart_item_data; }
+        $allowed = $this->get_allowed_setting_ids( $product_id );
+        if ( empty( $allowed ) || empty( $_POST['fjr_setting_id'] ) ) { return $cart_item_data; }
         $id = absint( wp_unslash( $_POST['fjr_setting_id'] ) );
         if ( ! in_array( $id, array_map( 'absint', $allowed ), true ) ) { return $cart_item_data; }
         $cart_product = wc_get_product( $variation_id ? $variation_id : $product_id );
