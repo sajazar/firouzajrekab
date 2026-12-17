@@ -86,21 +86,21 @@ final class FJR_Plugin {
         if ( ! $stock ) { $stock = 'instock'; }
         ?>
         <div class="fjr-admin-fields">
-            <p><label for="fjr_code"><strong>کد رکاب</strong></label><br>
+            <p class="fjr-field-code"><label for="fjr_code"><strong>کد رکاب</strong></label><br>
             <input id="fjr_code" name="fjr_code" type="text" class="regular-text" value="<?php echo esc_attr( $code ); ?>" placeholder="پس از اولین ذخیره خودکار ساخته می‌شود" readonly></p>
-            <p><label for="fjr_price"><strong>قیمت (واحد پول فروشگاه)</strong></label><br>
+            <p class="fjr-field-price"><label for="fjr_price"><strong>قیمت (واحد پول فروشگاه)</strong></label><br>
             <input id="fjr_price" name="fjr_price" type="number" min="0" step="1" class="regular-text" value="<?php echo esc_attr( $price ); ?>" required></p>
-            <p><label for="fjr_material"><strong>جنس رکاب</strong></label><br>
+            <p class="fjr-field-material"><label for="fjr_material"><strong>جنس رکاب</strong></label><br>
             <input id="fjr_material" name="fjr_material" type="text" class="regular-text" value="<?php echo esc_attr( $material ); ?>" placeholder="مثلاً نقره ۹۲۵"></p>
-            <p><strong>تصویر نمای بالا (برای ترکیب با نگین)</strong><br>
+            <p class="fjr-field-image fjr-field-top"><strong>تصویر نمای بالا (برای ترکیب با نگین)</strong><br>
             <input type="hidden" id="fjr_top_image" name="fjr_top_image" value="<?php echo esc_attr( $top ); ?>">
             <button type="button" class="button fjr-media-select" data-target="fjr_top_image">انتخاب تصویر نمای بالا</button>
             <span class="fjr-image-preview"><?php if ( $top ) { echo wp_get_attachment_image( $top, 'medium' ); } ?></span></p>
-            <p><strong>تصویر نمای پهلو</strong><br>
+            <p class="fjr-field-image fjr-field-side"><strong>تصویر نمای پهلو</strong><br>
             <input type="hidden" id="fjr_side_image" name="fjr_side_image" value="<?php echo esc_attr( $side ); ?>">
             <button type="button" class="button fjr-media-select" data-target="fjr_side_image">انتخاب تصویر نمای پهلو</button>
             <span class="fjr-image-preview"><?php if ( $side ) { echo wp_get_attachment_image( $side, 'medium' ); } ?></span></p>
-            <p><label for="fjr_stock_status"><strong>وضعیت موجودی</strong></label><br>
+            <p class="fjr-field-stock"><label for="fjr_stock_status"><strong>وضعیت موجودی</strong></label><br>
             <select name="fjr_stock_status" id="fjr_stock_status">
                 <option value="instock" <?php selected( $stock, 'instock' ); ?>>موجود</option>
                 <option value="outofstock" <?php selected( $stock, 'outofstock' ); ?>>ناموجود</option>
