@@ -213,7 +213,10 @@ final class FJR_Plugin {
         if ( ! is_array( $allowed ) || empty( $allowed ) || empty( $_POST['fjr_setting_id'] ) ) { return $cart_item_data; }
         $id = absint( wp_unslash( $_POST['fjr_setting_id'] ) );
         if ( ! in_array( $id, array_map( 'absint', $allowed ), true ) ) { return $cart_item_data; }
+        $cart_product = wc_get_product( $variation_id ? $variation_id : $product_id );
+        if ( ! $cart_product ) { return $cart_item_data; }
         $cart_item_data['fjr_setting_id'] = $id;
+        $cart_item_data['fjr_base_price'] = (float) $cart_product->get_price( 'edit' );
         $cart_item_data['fjr_setting_price'] = (float) get_post_meta( $id, '_fjr_price', true );
         $cart_item_data['fjr_setting_name'] = get_the_title( $id );
         $cart_item_data['fjr_setting_code'] = get_post_meta( $id, '_fjr_code', true );
@@ -226,9 +229,10 @@ final class FJR_Plugin {
         if ( ! $cart instanceof WC_Cart ) { return; }
         foreach ( $cart->get_cart() as $item ) {
             if ( isset( $item['fjr_setting_id'], $item['fjr_setting_price'] ) && isset( $item['data'] ) ) {
-                $base = (float) $item['data']->get_meta( '_fjr_original_base_price', true );
-                if ( ! $base ) { $base = (float) $item['data']->get_price(); }
-                $item['data']->set_price( $base + (float) $item['fjr_setting_price'] );
+                $base = isset( $item['fjr_base_price'] ) ? (float) $item['fjr_base_price'] : (float) $item['data']->get_price( 'edit' );
+                $setting_id = absint( $item['fjr_setting_id'] );
+                $current_setting_price = (float) get_post_meta( $setting_id, '_fjr_price', true );
+                $item['data']->set_price( $base + max( 0, $current_setting_price ) );
             }
         }
     }
