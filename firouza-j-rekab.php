@@ -213,9 +213,12 @@ final class FJR_Plugin {
             $setting_category_ids = ( ! is_wp_error( $setting_terms ) && $setting_terms ) ? wp_list_pluck( $setting_terms, 'term_id' ) : array();
             echo '<article class="fjr-card" data-id="' . esc_attr( $setting->ID ) . '" data-price="' . esc_attr( $price ) . '" data-name="' . esc_attr( $setting->post_title ) . '" data-code="' . esc_attr( $code ) . '" data-category="' . esc_attr( implode( ',', array_map( 'absint', $setting_category_ids ) ) ) . '" data-preview="' . esc_url( $preview ? wp_get_attachment_image_url( $preview, 'large' ) : '' ) . '">';
             echo '<div class="fjr-card-images">';
-            if ( $preview ) { echo wp_get_attachment_image( $preview, 'medium', false, array( 'class' => 'fjr-preview-image' ) ); }
-            elseif ( $top ) { echo wp_get_attachment_image( $top, 'medium', false, array( 'class' => 'fjr-preview-image' ) ); }
-            if ( $side ) { echo wp_get_attachment_image( $side, 'medium', false, array( 'class' => 'fjr-side-image' ) ); }
+            if ( $preview ) {
+                echo '<div class="fjr-card-image fjr-card-image-preview"><span>ترکیب نگین و رکاب</span>' . wp_get_attachment_image( $preview, 'medium', false, array( 'class' => 'fjr-preview-image' ) ) . '</div>';
+            } elseif ( $top ) {
+                echo '<div class="fjr-card-image"><span>نمای بالا</span>' . wp_get_attachment_image( $top, 'medium', false, array( 'class' => 'fjr-preview-image' ) ) . '</div>';
+            }
+            if ( $side ) { echo '<div class="fjr-card-image"><span>نمای پهلو</span>' . wp_get_attachment_image( $side, 'medium', false, array( 'class' => 'fjr-side-image' ) ) . '</div>'; }
             echo '</div><h4>' . esc_html( $setting->post_title ) . '</h4>';
             echo '<p>' . esc_html( $code ) . ( $material ? ' · ' . esc_html( $material ) : '' ) . '</p>';
             echo '<p class="fjr-price">' . wp_kses_post( wc_price( $price ) ) . '</p>';
