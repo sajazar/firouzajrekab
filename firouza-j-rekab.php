@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Firouza J-Rekab
  * Description: Ring setting catalog, gemstone compatibility, visual previews and WooCommerce ring configuration.
- * Version: 0.1.2
+ * Version: 0.1.3
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 if ( defined( 'FJR_BOOTSTRAPPED' ) ) { return; }
 define( 'FJR_BOOTSTRAPPED', true );
 
-if ( ! defined( 'FJR_VERSION' ) ) { define( 'FJR_VERSION', '0.1.2' ); }
+if ( ! defined( 'FJR_VERSION' ) ) { define( 'FJR_VERSION', '0.1.3' ); }
 if ( ! defined( 'FJR_FILE' ) ) { define( 'FJR_FILE', __FILE__ ); }
 if ( ! defined( 'FJR_DIR' ) ) { define( 'FJR_DIR', plugin_dir_path( __FILE__ ) ); }
 if ( ! defined( 'FJR_URL' ) ) { define( 'FJR_URL', plugin_dir_url( __FILE__ ) ); }
