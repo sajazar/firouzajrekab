@@ -36,7 +36,7 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
-    padding: 2px 6px 2px 2px;
+    padding: 1px 6px 2px 14px;
 }
 .fjr-selected-summary {
     direction: rtl;
@@ -184,5 +184,111 @@
     .fjr-selected-summary .fjr-remove-selected {
         padding: 7px 8px;
         font-size: 11px;
+    }
+}
+
+
+/* Final selected-ring summary: preview right, details left, compact corner remove control. */
+.fjr-selected-summary {
+    position: relative;
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    direction: rtl;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 13px 42px 13px 13px;
+    overflow: hidden;
+}
+.fjr-selected-summary .fjr-summary-zoom {
+    grid-column: 1;
+    grid-row: 1;
+    display: block;
+    width: 104px !important;
+    min-width: 0;
+    max-width: 100%;
+    flex: none;
+    justify-self: start;
+}
+.fjr-selected-summary .fjr-summary-zoom img {
+    display: block;
+    width: 100%;
+    height: 86px;
+    object-fit: contain;
+}
+.fjr-selected-summary .fjr-summary-copy {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px 10px;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    padding-left: 4px;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.fjr-selected-summary .fjr-summary-copy > * {
+    min-width: 0;
+    flex: 0 1 auto;
+    margin: 0;
+}
+.fjr-selected-summary .fjr-remove-selected {
+    position: absolute;
+    top: 7px;
+    left: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 27px;
+    height: 27px;
+    min-width: 27px;
+    padding: 0;
+    margin: 0;
+    border-radius: 50%;
+    font-size: 0;
+    line-height: 1;
+}
+.fjr-selected-summary .fjr-remove-selected span {
+    display: block;
+    margin: 0;
+    font-size: 21px;
+    line-height: 1;
+}
+@media (max-width: 650px) {
+    .fjr-cards {
+        min-height: 0;
+        flex: 1 1 auto;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+        padding: 1px 6px 2px 14px;
+    }
+    .fjr-selected-summary {
+        grid-template-columns: 86px minmax(0, 1fr);
+        gap: 7px;
+        padding: 10px 36px 10px 9px;
+    }
+    .fjr-selected-summary .fjr-summary-zoom {
+        width: 86px !important;
+    }
+    .fjr-selected-summary .fjr-summary-zoom img {
+        height: 72px;
+    }
+    .fjr-selected-summary .fjr-summary-copy {
+        gap: 4px 7px;
+        font-size: 12px;
+    }
+    .fjr-selected-summary .fjr-remove-selected {
+        top: 5px;
+        left: 5px;
+        width: 25px;
+        height: 25px;
+        min-width: 25px;
     }
 }
