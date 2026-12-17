@@ -1,106 +1,17 @@
 (function($){
-    'use strict';
-
-    function closeModal($root, restoreFocus) {
-        var $modal = $root.find('.fjr-modal');
-        if (!$modal.length || $modal.prop('hidden')) return;
-        $modal.prop('hidden', true);
-        $('body').removeClass('fjr-modal-open');
-        if (restoreFocus && $root.data('fjr-opener')) {
-            $root.data('fjr-opener').trigger('focus');
-        }
-    }
-
-    function filterCards($root) {
-        var term = $.trim($root.find('.fjr-setting-search').val() || '').toLocaleLowerCase();
-        var category = String($root.find('.fjr-setting-category').val() || '');
-        var visible = 0;
-        $root.find('.fjr-card').each(function() {
-            var $card = $(this);
-            var text = ($card.data('name') + ' ' + $card.data('code')).toLocaleLowerCase();
-            var categories = String($card.data('category') || '').split(',');
-            var matches = (!term || text.indexOf(term) !== -1) &&
-                (!category || categories.indexOf(category) !== -1);
-            $card.prop('hidden', !matches);
-            if (matches) visible++;
-        });
-        $root.find('.fjr-result-count').text(visible + ' رکاب');
-        $root.find('.fjr-empty-results').prop('hidden', visible !== 0);
-    }
-
-    $(document).on('click', '.fjr-open-selector', function() {
-        var $button = $(this);
-        var $root = $button.closest('.fjr-selector');
-        $root.data('fjr-opener', $button);
-        $root.find('.fjr-modal').prop('hidden', false);
-        $('body').addClass('fjr-modal-open');
-        filterCards($root);
-        $root.find('.fjr-close').trigger('focus');
-    });
-
-    $(document).on('click', '.fjr-close, .fjr-modal-backdrop', function() {
-        closeModal($(this).closest('.fjr-selector'), true);
-    });
-
-    $(document).on('input change', '.fjr-setting-search, .fjr-setting-category', function() {
-        filterCards($(this).closest('.fjr-selector'));
-    });
-
-    $(document).on('keydown', '.fjr-modal-panel', function(e) {
-        if (e.key !== 'Tab') return;
-        var $focusable = $(this).find('button:visible:not(:disabled), input:visible:not(:disabled), select:visible:not(:disabled), [href]:visible');
-        if (!$focusable.length) return;
-        var first = $focusable[0], last = $focusable[$focusable.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-            e.preventDefault(); last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-            e.preventDefault(); first.focus();
-        }
-    });
-
-    $(document).on('keydown', function(e) {
-        if (e.key === 'Escape') {
-            $('.fjr-selector .fjr-modal:not([hidden])').each(function() {
-                closeModal($(this).closest('.fjr-selector'), true);
-            });
-        }
-    });
-
-    $(document).on('click', '.fjr-choose', function() {
-        var $card = $(this).closest('.fjr-card');
-        var $root = $card.closest('.fjr-selector');
-        var name = $('<div>').text($card.data('name')).html();
-        var code = $('<div>').text($card.data('code')).html();
-        var preview = String($card.data('preview') || '');
-        var price = $card.find('.fjr-price').text();
-        var html = '<div class="fjr-summary-copy"><strong>' + name + '</strong><span>' + code + '</span><span class="fjr-summary-price">' + $('<div>').text(price).html() + '</span></div>';
-        if (preview) {
-            html += '<img src="' + $('<div>').text(preview).html() + '" alt="پیش‌نمایش رکاب انتخاب‌شده">';
-        }
-        $root.find('.fjr-selected-id').val($card.data('id')).trigger('change');
-        $root.find('.fjr-selected-summary').html(html);
-        $root.find('.fjr-card').removeClass('is-selected');
-        $card.addClass('is-selected');
-        $root.find('.fjr-open-selector').text('تغییر رکاب انتخاب‌شده');
-        closeModal($root, true);
-    });
-
-    $(function() {
-        $('.fjr-selector').each(function() {
-            var $root = $(this);
-            $root.find('.fjr-empty-results').remove();
-            $root.find('.fjr-cards').after('<p class="fjr-empty-results" hidden>رکابی با این مشخصات پیدا نشد.</p>');
-            filterCards($root);
-        });
-    });
-
-    $('form.cart').on('submit', function(e) {
-        var $selector = $(this).find('.fjr-selector');
-        if ($selector.length && !$selector.find('.fjr-selected-id').val()) {
-            e.preventDefault();
-            var message = (window.FJR_DATA && FJR_DATA.choose) || 'لطفاً یک رکاب انتخاب کنید.';
-            window.alert(message);
-            $selector.find('.fjr-open-selector').trigger('focus');
-        }
-    });
+'use strict';
+function closeModal($root,restore){var $m=$root.find('.fjr-modal');if(!$m.length||$m.prop('hidden'))return;$m.prop('hidden',true);$('body').removeClass('fjr-modal-open');if(restore&&$root.data('fjr-opener'))$root.data('fjr-opener').trigger('focus');}
+function filterCards($root){var term=$.trim($root.find('.fjr-setting-search').val()||'').toLocaleLowerCase(),cat=String($root.find('.fjr-setting-category').val()||''),n=0;$root.find('.fjr-card').each(function(){var $c=$(this),t=String($c.data('name')||'')+' '+String($c.data('code')||''),cats=String($c.data('category')||'').split(','),ok=(!term||t.toLocaleLowerCase().indexOf(term)!==-1)&&(!cat||cats.indexOf(cat)!==-1);$c.prop('hidden',!ok);if(ok)n++;});$root.find('.fjr-result-count').text(n+' رکاب');$root.find('.fjr-empty-results').prop('hidden',n!==0);}
+function showViewer(src,alt){if(!src)return;var $v=$('#fjr-image-viewer');if(!$v.length){$('body').append('<div id="fjr-image-viewer" class="fjr-image-viewer" hidden role="dialog" aria-modal="true" aria-label="نمایش بزرگ تصویر"><button type="button" class="fjr-viewer-close" aria-label="بستن">×</button><img alt=""></div>');$v=$('#fjr-image-viewer');}$v.find('img').attr({src:src,alt:alt||'تصویر رکاب'});$v.prop('hidden',false);$('body').addClass('fjr-viewer-open');$v.find('button').trigger('focus');}
+function hideViewer(){$('#fjr-image-viewer').prop('hidden',true);$('body').removeClass('fjr-viewer-open');}
+$(document).on('click','.fjr-open-selector',function(){var $b=$(this),$r=$b.closest('.fjr-selector');$r.data('fjr-opener',$b);$r.find('.fjr-modal').prop('hidden',false);$('body').addClass('fjr-modal-open');filterCards($r);$r.find('.fjr-close').trigger('focus');});
+$(document).on('click','.fjr-close,.fjr-modal-backdrop',function(){closeModal($(this).closest('.fjr-selector'),true);});
+$(document).on('input change','.fjr-setting-search,.fjr-setting-category',function(){filterCards($(this).closest('.fjr-selector'));});
+$(document).on('click','.fjr-zoom-image',function(e){e.preventDefault();e.stopPropagation();showViewer($(this).data('full')||$(this).find('img').attr('src'),$(this).attr('aria-label'));});
+$(document).on('click','.fjr-viewer-close,#fjr-image-viewer',function(e){if(e.target===this||$(e.target).hasClass('fjr-viewer-close'))hideViewer();});
+$(document).on('keydown',function(e){if(e.key==='Escape'){hideViewer();$('.fjr-selector .fjr-modal:not([hidden])').each(function(){closeModal($(this).closest('.fjr-selector'),true);});}});
+$(document).on('click','.fjr-choose',function(){var $c=$(this).closest('.fjr-card'),$r=$c.closest('.fjr-selector'),name=$('<div>').text($c.data('name')).html(),code=$('<div>').text($c.data('code')).html(),preview=String($c.data('preview')||''),price=$c.find('.fjr-price').text(),html='<div class="fjr-summary-copy"><strong>'+name+'</strong><span>'+code+'</span><span class="fjr-summary-price">'+$('<div>').text(price).html()+'</span></div>';if(preview)html+='<button type="button" class="fjr-summary-zoom fjr-zoom-image" data-full="'+$('<div>').text(preview).html()+'" aria-label="بزرگ‌نمایی پیش‌نمایش"><img src="'+$('<div>').text(preview).html()+'" alt="پیش‌نمایش رکاب انتخاب‌شده"><span>بزرگ‌نمایی</span></button>';html+='<button type="button" class="fjr-remove-selected" aria-label="حذف رکاب انتخاب‌شده">حذف رکاب <span aria-hidden="true">×</span></button>';$r.find('.fjr-selected-id').val($c.data('id')).trigger('change');$r.find('.fjr-selected-summary').html(html);$r.find('.fjr-card').removeClass('is-selected');$c.addClass('is-selected');$r.find('.fjr-open-selector').text('تغییر رکاب انتخاب‌شده');closeModal($r,true);});
+$(document).on('click','.fjr-remove-selected',function(){var $r=$(this).closest('.fjr-selector');$r.find('.fjr-selected-id').val('').trigger('change');$r.find('.fjr-selected-summary').empty();$r.find('.fjr-card').removeClass('is-selected');$r.find('.fjr-open-selector').text('مشاهده و انتخاب رکاب');});
+$(function(){$('.fjr-selector').each(function(){var $r=$(this);$r.find('.fjr-cards').after('<p class="fjr-empty-results" hidden>رکابی با این مشخصات پیدا نشد.</p>');filterCards($r);});});
+$('form.cart').on('submit',function(e){var $s=$(this).find('.fjr-selector');if($s.length&&!$s.find('.fjr-selected-id').val()){e.preventDefault();window.alert((window.FJR_DATA&&FJR_DATA.choose)||'لطفاً یک رکاب انتخاب کنید.');$s.find('.fjr-open-selector').trigger('focus');}});
 })(jQuery);
