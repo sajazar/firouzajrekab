@@ -18,8 +18,9 @@ $(function(){
   image(ringUrl,function(im){ring=im;x=450;y=325;draw();$status.text('');});
  }
  function loadGem(src){gemUrl=src;image(src,function(im){gem=im;x=450;y=325;draw();$status.text('نگین آماده است؛ آن را با ماوس یا لمس جابه‌جا کنید.');});}
- $('#fjr-gem-upload').on('click',function(e){e.preventDefault();var frame=wp.media({title:'انتخاب تصویر PNG نگین',button:{text:'استفاده از نگین'},multiple:false,library:{type:'image'}});frame.on('select',function(){var a=frame.state().get('selection').first().toJSON();loadGem(a.url);});frame.open();});
- $select.on('change',function(){loadRing();});$('#fjr-gem-scale').on('input',function(){scale=Number(this.value);$('#fjr-scale-value').text(scale+'%');draw();});
+ $('#fjr-gem-upload').on('click',function(e){e.preventDefault();var frame=wp.media({title:'انتخاب تصویر PNG نگین',button:{text:'استفاده از نگین'},multiple:false,library:{type:'image'}});frame.on('select',function(){var a=frame.state().get('selection').first().toJSON();if(a.mime!=='image/png'){$status.text('لطفاً تصویر نگین را با فرمت PNG انتخاب کنید تا پس‌زمینه شفاف حفظ شود.');return;}loadGem(a.url);});frame.open();});
+ function updateSavedPreview(){var url=$select.find(':selected').attr('data-saved')||'';$('#fjr-saved-preview').empty();if(url){$('<img>',{src:url,alt:'پیش‌نمایش ذخیره‌شده'}).css({maxWidth:'180px',height:'auto'}).appendTo('#fjr-saved-preview');}}
+ $select.on('change',function(){loadRing();updateSavedPreview();});$('#fjr-gem-scale').on('input',function(){scale=Number(this.value);$('#fjr-scale-value').text(scale+'%');draw();});
  $('#fjr-gem-rotate').on('input',function(){rotation=Number(this.value);$('#fjr-rotate-value').text(rotation+'°');draw();});
  $('#fjr-center-gem').on('click',function(){x=450;y=325;draw();});
  $('#fjr-reset-gem').on('click',function(){scale=25;rotation=0;x=450;y=325;$('#fjr-gem-scale').val(25);$('#fjr-gem-rotate').val(0);$('#fjr-scale-value').text('25%');$('#fjr-rotate-value').text('0°');draw();});
@@ -31,10 +32,10 @@ $(function(){
   if(!ring||!gem){$status.text(FJRComposer.chooseGem);return;}
   var button=$(this);button.prop('disabled',true);$status.text('در حال ساخت و ذخیره تصویر PNG…');
   $.post(FJRComposer.ajaxUrl,{action:'fjr_save_composite',nonce:FJRComposer.nonce,product_id:FJRComposer.productId,setting_id:$select.val(),image:canvas.toDataURL('image/png')})
-   .done(function(res){if(res&&res.success){$status.text(FJRComposer.saved);$('#fjr-saved-preview').html('<img src="'+res.thumb+'" alt="" style="max-width:180px;height:auto">');$select.find(':selected').attr('data-saved',res.url); }else{$status.text(res&&res.data&&res.data.message?res.data.message:FJRComposer.error);}})
+   .done(function(res){if(res&&res.success){$status.text(FJRComposer.saved);$('#fjr-saved-preview').html('<img src="'+res.thumb+'" alt="" style="max-width:180px;height:auto">');$select.find(':selected').attr('data-saved',res.url);updateSavedPreview(); }else{$status.text(res&&res.data&&res.data.message?res.data.message:FJRComposer.error);}})
    .fail(function(xhr){var m=xhr.responseJSON&&xhr.responseJSON.data&&xhr.responseJSON.data.message;$status.text(m||FJRComposer.error);})
    .always(function(){button.prop('disabled',false);});
  });
- loadRing();
+ loadRing();updateSavedPreview();
 });
 })(jQuery);
