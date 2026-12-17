@@ -38,6 +38,11 @@ final class FJR_Composer {
     public function render( $post ) {
         $ids = get_post_meta( $post->ID, '_fjr_allowed_settings', true );
         $ids = is_array( $ids ) ? array_map( 'absint', $ids ) : array();
+        if ( empty( $ids ) ) {
+            $cats = get_post_meta( $post->ID, '_fjr_allowed_categories', true );
+            $cats = is_array( $cats ) ? array_map( 'absint', $cats ) : array();
+            if ( $cats ) { $ids = array_map( 'absint', get_posts( array( 'post_type' => 'fjr_setting', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'tax_query' => array( array( 'taxonomy' => 'fjr_setting_cat', 'field' => 'term_id', 'terms' => $cats ) ) ) ) ); }
+        }
         $settings = $ids ? get_posts( array( 'post_type' => 'fjr_setting', 'post_status' => 'publish', 'post__in' => $ids, 'numberposts' => -1, 'orderby' => 'post__in' ) ) : array();
         $gem = get_the_post_thumbnail_url( $post->ID, 'full' );
         $previews = get_post_meta( $post->ID, '_fjr_preview_map', true );
@@ -88,7 +93,13 @@ final class FJR_Composer {
             wp_send_json_error( array( 'message' => 'دسترسی یا اطلاعات درخواست معتبر نیست.' ), 403 );
         }
         $allowed = get_post_meta( $product_id, '_fjr_allowed_settings', true );
-        if ( ! is_array( $allowed ) || ! in_array( $setting_id, array_map( 'absint', $allowed ), true ) ) {
+        $allowed = is_array( $allowed ) ? array_map( 'absint', $allowed ) : array();
+        if ( empty( $allowed ) ) {
+            $cats = get_post_meta( $product_id, '_fjr_allowed_categories', true );
+            $cats = is_array( $cats ) ? array_map( 'absint', $cats ) : array();
+            if ( $cats ) { $allowed = array_map( 'absint', get_posts( array( 'post_type' => 'fjr_setting', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'tax_query' => array( array( 'taxonomy' => 'fjr_setting_cat', 'field' => 'term_id', 'terms' => $cats ) ) ) ) ); }
+        }
+        if ( ! in_array( $setting_id, $allowed, true ) ) {
             wp_send_json_error( array( 'message' => 'این رکاب برای محصول انتخاب نشده است.' ), 400 );
         }
         $data = isset( $_POST['image'] ) ? (string) wp_unslash( $_POST['image'] ) : '';
