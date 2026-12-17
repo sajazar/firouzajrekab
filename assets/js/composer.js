@@ -7,7 +7,7 @@ $(function(){
  function image(src,done){var im=new Image();im.crossOrigin='anonymous';im.onload=function(){done(im);};im.onerror=function(){$status.text('بارگذاری تصویر ناموفق بود.');};im.src=src;}
  function fit(im,maxW,maxH){var k=Math.min(maxW/im.width,maxH/im.height);return {w:im.width*k,h:im.height*k};}
  function draw(){
-  ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#f8f6f2';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
   if(ring){var r=fit(ring,850,590);ctx.drawImage(ring,(900-r.w)/2,(650-r.h)/2,r.w,r.h);}
   if(gem){var base=fit(gem,canvas.width*.32,canvas.height*.32),w=base.w*scale/25,h=base.h*scale/25;ctx.save();ctx.translate(x,y);ctx.rotate(rotation*Math.PI/180);ctx.drawImage(gem,-w/2,-h/2,w,h);ctx.restore();}
   if(!ring){ctx.fillStyle='#777';ctx.font='22px sans-serif';ctx.textAlign='center';ctx.fillText('برای شروع، رکاب را انتخاب کنید',450,325);}
