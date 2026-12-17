@@ -61,6 +61,12 @@ final class FJR_Plugin {
             'hierarchical' => true, 'show_ui' => true, 'show_admin_column' => true,
             'show_in_rest' => false,
         ) );
+        $default_categories = array( 'رکاب زنانه', 'رکاب مردانه سایز کوچک', 'رکاب مردانه سایز بزرگ', 'گردن‌آویز', 'دستبند' );
+        foreach ( $default_categories as $category_name ) {
+            if ( ! term_exists( $category_name, 'fjr_setting_cat' ) ) {
+                wp_insert_term( $category_name, 'fjr_setting_cat' );
+            }
+        }
     }
 
     public function add_meta_boxes() {
