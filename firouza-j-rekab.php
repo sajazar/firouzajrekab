@@ -214,11 +214,16 @@ final class FJR_Plugin {
             echo '<article class="fjr-card" data-id="' . esc_attr( $setting->ID ) . '" data-price="' . esc_attr( $price ) . '" data-name="' . esc_attr( $setting->post_title ) . '" data-code="' . esc_attr( $code ) . '" data-category="' . esc_attr( implode( ',', array_map( 'absint', $setting_category_ids ) ) ) . '" data-preview="' . esc_url( $preview ? wp_get_attachment_image_url( $preview, 'large' ) : '' ) . '">';
             echo '<div class="fjr-card-images">';
             if ( $preview ) {
-                echo '<div class="fjr-card-image fjr-card-image-preview"><span>ترکیب نگین و رکاب</span>' . wp_get_attachment_image( $preview, 'medium', false, array( 'class' => 'fjr-preview-image' ) ) . '</div>';
+                $preview_full = wp_get_attachment_image_url( $preview, 'full' );
+                echo '<div class="fjr-card-image fjr-card-image-preview"><span>ترکیب نگین و رکاب</span><button type="button" class="fjr-zoom-image" data-full="' . esc_url( $preview_full ) . '" aria-label="بزرگ‌نمایی ترکیب نگین و رکاب">' . wp_get_attachment_image( $preview, 'medium', false, array( 'class' => 'fjr-preview-image' ) ) . '</button></div>';
             } elseif ( $top ) {
-                echo '<div class="fjr-card-image"><span>نمای بالا</span>' . wp_get_attachment_image( $top, 'medium', false, array( 'class' => 'fjr-preview-image' ) ) . '</div>';
+                $top_full = wp_get_attachment_image_url( $top, 'full' );
+                echo '<div class="fjr-card-image"><span>نمای بالا</span><button type="button" class="fjr-zoom-image" data-full="' . esc_url( $top_full ) . '" aria-label="بزرگ‌نمایی نمای بالای رکاب">' . wp_get_attachment_image( $top, 'medium', false, array( 'class' => 'fjr-preview-image' ) ) . '</button></div>';
             }
-            if ( $side ) { echo '<div class="fjr-card-image"><span>نمای پهلو</span>' . wp_get_attachment_image( $side, 'medium', false, array( 'class' => 'fjr-side-image' ) ) . '</div>'; }
+            if ( $side ) {
+                $side_full = wp_get_attachment_image_url( $side, 'full' );
+                echo '<div class="fjr-card-image"><span>نمای پهلو</span><button type="button" class="fjr-zoom-image" data-full="' . esc_url( $side_full ) . '" aria-label="بزرگ‌نمایی نمای پهلوی رکاب">' . wp_get_attachment_image( $side, 'medium', false, array( 'class' => 'fjr-side-image' ) ) . '</button></div>';
+            }
             echo '</div><h4>' . esc_html( $setting->post_title ) . '</h4>';
             echo '<p>' . esc_html( $code ) . ( $material ? ' · ' . esc_html( $material ) : '' ) . '</p>';
             echo '<p class="fjr-price">' . wp_kses_post( wc_price( $price ) ) . '</p>';
