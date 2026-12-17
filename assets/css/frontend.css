@@ -109,3 +109,80 @@
         margin-right: auto;
     }
 }
+
+
+/* Fix selected ring summary layout: keep preview and remove action inside the card. */
+.fjr-selected-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 104px auto;
+    align-items: center;
+    direction: rtl;
+    gap: 12px;
+    min-width: 0;
+    overflow: hidden;
+}
+.fjr-selected-summary .fjr-summary-copy {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px 10px;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.fjr-selected-summary .fjr-summary-copy > * {
+    min-width: 0;
+    flex: 0 1 auto;
+}
+.fjr-selected-summary .fjr-summary-zoom {
+    grid-column: 2;
+    grid-row: 1;
+    display: block;
+    width: 104px !important;
+    min-width: 0;
+    max-width: 100%;
+    flex: none;
+}
+.fjr-selected-summary .fjr-summary-zoom img {
+    display: block;
+    width: 100%;
+    height: 86px;
+    object-fit: contain;
+}
+.fjr-selected-summary .fjr-remove-selected {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: start;
+    width: auto;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    white-space: nowrap;
+}
+@media (max-width: 650px) {
+    .fjr-selected-summary {
+        grid-template-columns: minmax(0, 1fr) 86px auto;
+        gap: 7px;
+        padding: 9px;
+    }
+    .fjr-selected-summary .fjr-summary-copy {
+        gap: 4px 7px;
+        font-size: 12px;
+    }
+    .fjr-selected-summary .fjr-summary-zoom {
+        width: 86px !important;
+    }
+    .fjr-selected-summary .fjr-summary-zoom img {
+        height: 72px;
+    }
+    .fjr-selected-summary .fjr-remove-selected {
+        padding: 7px 8px;
+        font-size: 11px;
+    }
+}
