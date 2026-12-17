@@ -1,0 +1,57 @@
+name: Plugin quality checks
+
+on:
+  push:
+    branches:
+      - feature/visual-composer
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  lint-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          coverage: none
+
+      - name: PHP syntax check
+        shell: bash
+        run: |
+          set -euo pipefail
+          find . -path './.git' -prune -o -name '*.php' -type f -print0 | while IFS= read -r -d '' file; do
+            php -l "$file"
+          done
+
+      - name: JavaScript syntax check
+        shell: bash
+        run: |
+          set -euo pipefail
+          find assets -name '*.js' -type f -print0 | while IFS= read -r -d '' file; do
+            node --check "$file"
+          done
+
+      - name: Build installable ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/firouza-j-rekab"
+          tar --exclude='./.git' --exclude='./.github' -cf - . | tar -xf - -C "$RUNNER_TEMP/firouza-j-rekab"
+          cd "$RUNNER_TEMP"
+          zip -qr firouza-j-rekab.zip firouza-j-rekab
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          cp firouza-j-rekab.zip "$GITHUB_WORKSPACE/dist/firouza-j-rekab.zip"
+
+      - name: Upload installable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: firouza-j-rekab-plugin
+          path: dist/firouza-j-rekab.zip
+          if-no-files-found: error
+          retention-days: 14
