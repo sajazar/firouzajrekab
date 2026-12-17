@@ -111,8 +111,8 @@ final class FJR_Composer {
             wp_send_json_error( array( 'message' => 'حجم تصویر نامعتبر یا بیش از حد مجاز است.' ), 400 );
         }
         $info = getimagesizefromstring( $binary );
-        if ( ! $info || IMAGETYPE_PNG !== $info[2] ) {
-            wp_send_json_error( array( 'message' => 'فایل PNG معتبر نیست.' ), 400 );
+        if ( ! $info || IMAGETYPE_PNG !== $info[2] || empty( $info[0] ) || empty( $info[1] ) || $info[0] > 5000 || $info[1] > 5000 ) {
+            wp_send_json_error( array( 'message' => 'فایل PNG معتبر نیست یا ابعاد آن بیش از حد مجاز است.' ), 400 );
         }
         require_once ABSPATH . 'wp-admin/includes/file.php';
         require_once ABSPATH . 'wp-admin/includes/image.php';
@@ -127,6 +127,7 @@ final class FJR_Composer {
             'post_parent' => $product_id,
         ), $upload['file'], $product_id );
         if ( is_wp_error( $attachment_id ) ) {
+            if ( file_exists( $upload['file'] ) ) { wp_delete_file( $upload['file'] ); }
             wp_send_json_error( array( 'message' => $attachment_id->get_error_message() ), 500 );
         }
         wp_update_attachment_metadata( $attachment_id, wp_generate_attachment_metadata( $attachment_id, $upload['file'] ) );
