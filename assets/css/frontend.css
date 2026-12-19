@@ -260,8 +260,6 @@
     font-size: 21px;
     line-height: 1;
 }
-@media (max-width: 650px) {
-
 /* Requested modal positioning and scrolling refinements — v0.1.7 */
 .fjr-modal-panel {
     overflow: visible;
