@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Firouza J-Rekab
  * Description: Ring setting catalog, gemstone compatibility, visual previews and WooCommerce ring configuration.
- * Version: 0.1.5
+ * Version: 0.1.6
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 if ( defined( 'FJR_BOOTSTRAPPED' ) ) { return; }
 define( 'FJR_BOOTSTRAPPED', true );
 
-if ( ! defined( 'FJR_VERSION' ) ) { define( 'FJR_VERSION', '0.1.5' ); }
+if ( ! defined( 'FJR_VERSION' ) ) { define( 'FJR_VERSION', '0.1.6' ); }
 if ( ! defined( 'FJR_FILE' ) ) { define( 'FJR_FILE', __FILE__ ); }
 if ( ! defined( 'FJR_DIR' ) ) { define( 'FJR_DIR', plugin_dir_path( __FILE__ ) ); }
 if ( ! defined( 'FJR_URL' ) ) { define( 'FJR_URL', plugin_dir_url( __FILE__ ) ); }
@@ -196,10 +196,12 @@ final class FJR_Plugin {
         $settings = get_posts( array( 'post_type' => 'fjr_setting', 'post_status' => 'publish', 'post__in' => $ids, 'numberposts' => -1, 'orderby' => 'post__in' ) );
         if ( empty( $settings ) ) { return; }
         $filter_terms = get_terms( array( 'taxonomy' => 'fjr_setting_cat', 'hide_empty' => false, 'object_ids' => $ids ) );
-        echo '<section class="fjr-selector" data-product="' . esc_attr( $product->get_id() ) . '">';
+        $base_price = (float) $product->get_price();
+        echo '<section class="fjr-selector" data-product="' . esc_attr( $product->get_id() ) . '" data-base-price="' . esc_attr( wc_format_decimal( $base_price ) ) . '">';
         echo '<h3>انتخاب رکاب</h3><button type="button" class="button fjr-open-selector">مشاهده و انتخاب رکاب</button>';
         echo '<input type="hidden" name="fjr_setting_id" class="fjr-selected-id" value="">';
         echo '<div class="fjr-selected-summary" aria-live="polite"></div>';
+        echo '<div class="fjr-price-breakdown" hidden aria-live="polite"><div class="fjr-price-line"><span>قیمت نگین</span><strong class="fjr-gem-price">' . wp_kses_post( wc_price( $base_price ) ) . '</strong></div><div class="fjr-price-line"><span>قیمت رکاب</span><strong class="fjr-setting-price">—</strong></div><div class="fjr-price-total"><span>مجموع قیمت</span><strong class="fjr-total-price">' . wp_kses_post( wc_price( $base_price ) ) . '</strong></div></div>';
         echo '<div class="fjr-modal" hidden><div class="fjr-modal-backdrop"></div><div class="fjr-modal-panel" role="dialog" aria-modal="true" aria-label="انتخاب رکاب">';
         echo '<button type="button" class="fjr-close" aria-label="بستن">×</button><h3>رکاب مناسب نگین را انتخاب کنید</h3>';
         echo '<div class="fjr-filter-bar"><label class="screen-reader-text" for="fjr-setting-search">جست‌وجوی رکاب</label><input type="search" class="fjr-setting-search" id="fjr-setting-search" placeholder="جست‌وجو بر اساس نام یا کد رکاب…">';
@@ -248,8 +250,10 @@ final class FJR_Plugin {
         $allowed = $this->get_allowed_setting_ids( $product_id );
         if ( empty( $allowed ) ) { return $passed; }
         $setting_id = isset( $_POST['fjr_setting_id'] ) ? absint( wp_unslash( $_POST['fjr_setting_id'] ) ) : 0;
-        if ( ! $setting_id || ! in_array( $setting_id, array_map( 'absint', $allowed ), true ) ) {
-            wc_add_notice( 'برای این نگین باید یک رکاب مجاز انتخاب کنید.', 'error' ); return false;
+        // Ring selection is optional; validate only when the customer selected one.
+        if ( ! $setting_id ) { return $passed; }
+        if ( ! in_array( $setting_id, array_map( 'absint', $allowed ), true ) ) {
+            wc_add_notice( 'رکاب انتخاب‌شده برای این نگین مجاز نیست.', 'error' ); return false;
         }
         if ( 'publish' !== get_post_status( $setting_id ) || 'outofstock' === get_post_meta( $setting_id, '_fjr_stock_status', true ) ) {
             wc_add_notice( 'رکاب انتخاب‌شده در حال حاضر قابل سفارش نیست.', 'error' ); return false;
