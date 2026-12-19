@@ -185,7 +185,7 @@ final class FJR_Plugin {
         if ( ! function_exists( 'is_product' ) || ! is_product() ) { return; }
         wp_enqueue_style( 'fjr-front', FJR_URL . 'assets/css/frontend.css', array(), FJR_VERSION );
         wp_enqueue_script( 'fjr-front', FJR_URL . 'assets/js/frontend.js', array( 'jquery' ), FJR_VERSION, true );
-        wp_localize_script( 'fjr-front', 'FJR_DATA', array( 'currency' => get_woocommerce_currency_symbol(), 'choose' => 'لطفاً یک رکاب انتخاب کنید.' ) );
+        wp_localize_script( 'fjr-front', 'FJR_DATA', array( 'currency' => get_woocommerce_currency_symbol(), 'decimals' => wc_get_price_decimals(), 'choose' => 'لطفاً یک رکاب انتخاب کنید.' ) );
     }
 
     public function render_selector() {
