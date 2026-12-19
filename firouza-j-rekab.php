@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Firouza J-Rekab
  * Description: Ring setting catalog, gemstone compatibility, visual previews and WooCommerce ring configuration.
- * Version: 0.1.0
+ * Version: 0.1.7
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -11,11 +11,17 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'FJR_VERSION', '0.1.0' );
-define( 'FJR_FILE', __FILE__ );
-define( 'FJR_DIR', plugin_dir_path( __FILE__ ) );
-define( 'FJR_URL', plugin_dir_url( __FILE__ ) );
+// Prevent duplicate bootstrap when another loader includes this plugin file again.
+if ( defined( 'FJR_BOOTSTRAPPED' ) ) { return; }
+define( 'FJR_BOOTSTRAPPED', true );
 
+if ( ! defined( 'FJR_VERSION' ) ) { define( 'FJR_VERSION', '0.1.7' ); }
+if ( ! defined( 'FJR_FILE' ) ) { define( 'FJR_FILE', __FILE__ ); }
+if ( ! defined( 'FJR_DIR' ) ) { define( 'FJR_DIR', plugin_dir_path( __FILE__ ) ); }
+if ( ! defined( 'FJR_URL' ) ) { define( 'FJR_URL', plugin_dir_url( __FILE__ ) ); }
+require_once FJR_DIR . 'includes/class-fjr-composer.php';
+
+if ( ! class_exists( 'FJR_Plugin', false ) ) {
 final class FJR_Plugin {
     private static $instance = null;
     public static function instance() {
@@ -33,6 +39,7 @@ final class FJR_Plugin {
         add_filter( 'woocommerce_add_to_cart_validation', array( $this, 'validate_cart_add' ), 10, 3 );
         add_filter( 'woocommerce_add_cart_item_data', array( $this, 'capture_cart_data' ), 10, 3 );
         add_action( 'woocommerce_before_calculate_totals', array( $this, 'apply_cart_price' ), 20 );
+        add_action( 'woocommerce_check_cart_items', array( $this, 'validate_cart_settings' ) );
         add_filter( 'woocommerce_get_item_data', array( $this, 'display_cart_data' ), 10, 2 );
         add_action( 'woocommerce_checkout_create_order_line_item', array( $this, 'save_order_item' ), 10, 4 );
         add_shortcode( 'fj_rekab_selector', array( $this, 'shortcode_selector' ) );
@@ -60,6 +67,12 @@ final class FJR_Plugin {
             'hierarchical' => true, 'show_ui' => true, 'show_admin_column' => true,
             'show_in_rest' => false,
         ) );
+        $default_categories = array( 'رکاب زنانه', 'رکاب مردانه سایز کوچک', 'رکاب مردانه سایز بزرگ', 'گردن‌آویز', 'دستبند' );
+        foreach ( $default_categories as $category_name ) {
+            if ( ! term_exists( $category_name, 'fjr_setting_cat' ) ) {
+                wp_insert_term( $category_name, 'fjr_setting_cat' );
+            }
+        }
     }
 
     public function add_meta_boxes() {
@@ -78,21 +91,21 @@ final class FJR_Plugin {
         if ( ! $stock ) { $stock = 'instock'; }
         ?>
         <div class="fjr-admin-fields">
-            <p><label for="fjr_code"><strong>کد رکاب</strong></label><br>
+            <p class="fjr-field-code"><label for="fjr_code"><strong>کد رکاب</strong></label><br>
             <input id="fjr_code" name="fjr_code" type="text" class="regular-text" value="<?php echo esc_attr( $code ); ?>" placeholder="پس از اولین ذخیره خودکار ساخته می‌شود" readonly></p>
-            <p><label for="fjr_price"><strong>قیمت (واحد پول فروشگاه)</strong></label><br>
+            <p class="fjr-field-price"><label for="fjr_price"><strong>قیمت (واحد پول فروشگاه)</strong></label><br>
             <input id="fjr_price" name="fjr_price" type="number" min="0" step="1" class="regular-text" value="<?php echo esc_attr( $price ); ?>" required></p>
-            <p><label for="fjr_material"><strong>جنس رکاب</strong></label><br>
+            <p class="fjr-field-material"><label for="fjr_material"><strong>جنس رکاب</strong></label><br>
             <input id="fjr_material" name="fjr_material" type="text" class="regular-text" value="<?php echo esc_attr( $material ); ?>" placeholder="مثلاً نقره ۹۲۵"></p>
-            <p><strong>تصویر نمای بالا (برای ترکیب با نگین)</strong><br>
+            <p class="fjr-field-image fjr-field-top"><strong>تصویر نمای بالا (برای ترکیب با نگین)</strong><br>
             <input type="hidden" id="fjr_top_image" name="fjr_top_image" value="<?php echo esc_attr( $top ); ?>">
             <button type="button" class="button fjr-media-select" data-target="fjr_top_image">انتخاب تصویر نمای بالا</button>
             <span class="fjr-image-preview"><?php if ( $top ) { echo wp_get_attachment_image( $top, 'medium' ); } ?></span></p>
-            <p><strong>تصویر نمای پهلو</strong><br>
+            <p class="fjr-field-image fjr-field-side"><strong>تصویر نمای پهلو</strong><br>
             <input type="hidden" id="fjr_side_image" name="fjr_side_image" value="<?php echo esc_attr( $side ); ?>">
             <button type="button" class="button fjr-media-select" data-target="fjr_side_image">انتخاب تصویر نمای پهلو</button>
             <span class="fjr-image-preview"><?php if ( $side ) { echo wp_get_attachment_image( $side, 'medium' ); } ?></span></p>
-            <p><label for="fjr_stock_status"><strong>وضعیت موجودی</strong></label><br>
+            <p class="fjr-field-stock"><label for="fjr_stock_status"><strong>وضعیت موجودی</strong></label><br>
             <select name="fjr_stock_status" id="fjr_stock_status">
                 <option value="instock" <?php selected( $stock, 'instock' ); ?>>موجود</option>
                 <option value="outofstock" <?php selected( $stock, 'outofstock' ); ?>>ناموجود</option>
@@ -105,8 +118,16 @@ final class FJR_Plugin {
         wp_nonce_field( 'fjr_save_product', 'fjr_product_nonce' );
         $selected = get_post_meta( $post->ID, '_fjr_allowed_settings', true );
         if ( ! is_array( $selected ) ) { $selected = array(); }
+        $selected_cats = get_post_meta( $post->ID, '_fjr_allowed_categories', true );
+        $selected_cats = is_array( $selected_cats ) ? array_map( 'absint', $selected_cats ) : array();
+        $terms = get_terms( array( 'taxonomy' => 'fjr_setting_cat', 'hide_empty' => false ) );
+        echo '<p><strong>روش اول: انتخاب دسته‌های مجاز</strong></p><div class="fjr-admin-categories">';
+        if ( ! is_wp_error( $terms ) ) { foreach ( $terms as $term ) {
+            printf( '<label><input type="checkbox" name="fjr_allowed_categories[]" value="%1$d" %2$s> %3$s</label> ', absint( $term->term_id ), checked( in_array( $term->term_id, $selected_cats, true ), true, false ), esc_html( $term->name ) );
+        } }
+        echo '</div><p><strong>روش دوم: انتخاب رکاب‌های مشخص (در صورت انتخاب، بر دسته‌ها اولویت دارد)</strong></p>';
         $settings = get_posts( array( 'post_type' => 'fjr_setting', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC' ) );
-        echo '<p>رکاب‌هایی را که برای این نگین قابل انتخاب هستند مشخص کنید. برای انتخاب چند مورد از Ctrl یا Command استفاده کنید.</p>';
+        echo '<p>برای انتخاب چند مورد از Ctrl یا Command استفاده کنید.</p>';
         echo '<select name="fjr_allowed_settings[]" multiple="multiple" style="width:100%;min-height:190px">';
         foreach ( $settings as $setting ) {
             $code = get_post_meta( $setting->ID, '_fjr_code', true );
@@ -138,6 +159,19 @@ final class FJR_Plugin {
         if ( ! current_user_can( 'edit_post', $post_id ) ) { return; }
         $ids = isset( $_POST['fjr_allowed_settings'] ) ? array_values( array_unique( array_filter( array_map( 'absint', (array) wp_unslash( $_POST['fjr_allowed_settings'] ) ) ) ) ) : array();
         update_post_meta( $post_id, '_fjr_allowed_settings', $ids );
+        $cats = isset( $_POST['fjr_allowed_categories'] ) ? array_values( array_unique( array_filter( array_map( 'absint', (array) wp_unslash( $_POST['fjr_allowed_categories'] ) ) ) ) ) : array();
+        update_post_meta( $post_id, '_fjr_allowed_categories', $cats );
+    }
+
+    private function get_allowed_setting_ids( $product_id ) {
+        $ids = get_post_meta( $product_id, '_fjr_allowed_settings', true );
+        if ( is_array( $ids ) && ! empty( $ids ) ) { return array_values( array_unique( array_map( 'absint', $ids ) ) ); }
+        $cats = get_post_meta( $product_id, '_fjr_allowed_categories', true );
+        if ( ! is_array( $cats ) || empty( $cats ) ) { return array(); }
+        return array_map( 'absint', get_posts( array(
+            'post_type' => 'fjr_setting', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids',
+            'tax_query' => array( array( 'taxonomy' => 'fjr_setting_cat', 'field' => 'term_id', 'terms' => array_map( 'absint', $cats ) ) ),
+        ) ) );
     }
 
     public function admin_assets( $hook ) {
@@ -151,22 +185,29 @@ final class FJR_Plugin {
         if ( ! function_exists( 'is_product' ) || ! is_product() ) { return; }
         wp_enqueue_style( 'fjr-front', FJR_URL . 'assets/css/frontend.css', array(), FJR_VERSION );
         wp_enqueue_script( 'fjr-front', FJR_URL . 'assets/js/frontend.js', array( 'jquery' ), FJR_VERSION, true );
-        wp_localize_script( 'fjr-front', 'FJR_DATA', array( 'currency' => get_woocommerce_currency_symbol(), 'choose' => 'لطفاً یک رکاب انتخاب کنید.' ) );
+        wp_localize_script( 'fjr-front', 'FJR_DATA', array( 'currency' => get_woocommerce_currency_symbol(), 'decimals' => wc_get_price_decimals(), 'choose' => 'لطفاً یک رکاب انتخاب کنید.' ) );
     }
 
     public function render_selector() {
         global $product;
         if ( ! $product instanceof WC_Product ) { return; }
-        $ids = get_post_meta( $product->get_id(), '_fjr_allowed_settings', true );
-        if ( ! is_array( $ids ) || empty( $ids ) ) { return; }
-        $settings = get_posts( array( 'post_type' => 'fjr_setting', 'post_status' => 'publish', 'post__in' => array_map( 'absint', $ids ), 'numberposts' => -1, 'orderby' => 'post__in' ) );
+        $ids = $this->get_allowed_setting_ids( $product->get_id() );
+        if ( empty( $ids ) ) { return; }
+        $settings = get_posts( array( 'post_type' => 'fjr_setting', 'post_status' => 'publish', 'post__in' => $ids, 'numberposts' => -1, 'orderby' => 'post__in' ) );
         if ( empty( $settings ) ) { return; }
-        echo '<section class="fjr-selector" data-product="' . esc_attr( $product->get_id() ) . '">';
-        echo '<h3>انتخاب رکاب</h3><button type="button" class="button fjr-open-selector">مشاهده و انتخاب رکاب</button>';
+        $filter_terms = get_terms( array( 'taxonomy' => 'fjr_setting_cat', 'hide_empty' => false, 'object_ids' => $ids ) );
+        $base_price = (float) $product->get_price();
+        echo '<section class="fjr-selector" data-product="' . esc_attr( $product->get_id() ) . '" data-base-price="' . esc_attr( wc_format_decimal( $base_price ) ) . '">';
+        echo '<h3>انتخاب رکاب</h3><button type="button" class="button fjr-open-selector">انتخاب رکاب دلخواه برای این نگین</button>';
         echo '<input type="hidden" name="fjr_setting_id" class="fjr-selected-id" value="">';
         echo '<div class="fjr-selected-summary" aria-live="polite"></div>';
+        echo '<div class="fjr-price-breakdown" hidden aria-live="polite"><div class="fjr-price-line"><span>قیمت نگین</span><strong class="fjr-gem-price">' . wp_kses_post( wc_price( $base_price ) ) . '</strong></div><div class="fjr-price-line"><span>قیمت رکاب</span><strong class="fjr-setting-price">—</strong></div><div class="fjr-price-total"><span>مجموع قیمت</span><strong class="fjr-total-price">' . wp_kses_post( wc_price( $base_price ) ) . '</strong></div></div>';
         echo '<div class="fjr-modal" hidden><div class="fjr-modal-backdrop"></div><div class="fjr-modal-panel" role="dialog" aria-modal="true" aria-label="انتخاب رکاب">';
-        echo '<button type="button" class="fjr-close" aria-label="بستن">×</button><h3>رکاب مناسب نگین را انتخاب کنید</h3><div class="fjr-cards">';
+        echo '<button type="button" class="fjr-close" aria-label="بستن">×</button><h3>رکاب مناسب نگین را انتخاب کنید</h3>';
+        echo '<div class="fjr-filter-bar"><label class="screen-reader-text" for="fjr-setting-search">جست‌وجوی رکاب</label><input type="search" class="fjr-setting-search" id="fjr-setting-search" placeholder="جست‌وجو بر اساس نام یا کد رکاب…">';
+        echo '<label class="screen-reader-text" for="fjr-setting-category">دسته‌بندی رکاب</label><select class="fjr-setting-category" id="fjr-setting-category"><option value="">همه دسته‌ها</option>';
+        if ( ! is_wp_error( $filter_terms ) ) { foreach ( $filter_terms as $filter_term ) { printf( '<option value="%1$d">%2$s</option>', absint( $filter_term->term_id ), esc_html( $filter_term->name ) ); } }
+        echo '</select><span class="fjr-result-count" aria-live="polite"></span></div><div class="fjr-cards">';
         foreach ( $settings as $setting ) {
             $price = (float) get_post_meta( $setting->ID, '_fjr_price', true );
             $material = get_post_meta( $setting->ID, '_fjr_material', true );
@@ -175,11 +216,21 @@ final class FJR_Plugin {
             $side = absint( get_post_meta( $setting->ID, '_fjr_side_image', true ) );
             $stock = get_post_meta( $setting->ID, '_fjr_stock_status', true );
             $preview = absint( get_post_meta( $product->get_id(), '_fjr_preview_' . $setting->ID, true ) );
-            echo '<article class="fjr-card" data-id="' . esc_attr( $setting->ID ) . '" data-price="' . esc_attr( $price ) . '" data-name="' . esc_attr( $setting->post_title ) . '" data-code="' . esc_attr( $code ) . '" data-preview="' . esc_url( $preview ? wp_get_attachment_image_url( $preview, 'large' ) : '' ) . '">';
+            $setting_terms = get_the_terms( $setting->ID, 'fjr_setting_cat' );
+            $setting_category_ids = ( ! is_wp_error( $setting_terms ) && $setting_terms ) ? wp_list_pluck( $setting_terms, 'term_id' ) : array();
+            echo '<article class="fjr-card" data-id="' . esc_attr( $setting->ID ) . '" data-price="' . esc_attr( $price ) . '" data-name="' . esc_attr( $setting->post_title ) . '" data-code="' . esc_attr( $code ) . '" data-category="' . esc_attr( implode( ',', array_map( 'absint', $setting_category_ids ) ) ) . '" data-preview="' . esc_url( $preview ? wp_get_attachment_image_url( $preview, 'large' ) : '' ) . '">';
             echo '<div class="fjr-card-images">';
-            if ( $preview ) { echo wp_get_attachment_image( $preview, 'medium', false, array( 'class' => 'fjr-preview-image' ) ); }
-            elseif ( $top ) { echo wp_get_attachment_image( $top, 'medium', false, array( 'class' => 'fjr-preview-image' ) ); }
-            if ( $side ) { echo wp_get_attachment_image( $side, 'medium', false, array( 'class' => 'fjr-side-image' ) ); }
+            if ( $preview ) {
+                $preview_full = wp_get_attachment_image_url( $preview, 'full' );
+                echo '<div class="fjr-card-image fjr-card-image-preview"><span>ترکیب نگین و رکاب</span><button type="button" class="fjr-zoom-image" data-full="' . esc_url( $preview_full ) . '" aria-label="بزرگ‌نمایی ترکیب نگین و رکاب">' . wp_get_attachment_image( $preview, 'medium', false, array( 'class' => 'fjr-preview-image' ) ) . '</button></div>';
+            } elseif ( $top ) {
+                $top_full = wp_get_attachment_image_url( $top, 'full' );
+                echo '<div class="fjr-card-image"><span>نمای بالا</span><button type="button" class="fjr-zoom-image" data-full="' . esc_url( $top_full ) . '" aria-label="بزرگ‌نمایی نمای بالای رکاب">' . wp_get_attachment_image( $top, 'medium', false, array( 'class' => 'fjr-preview-image' ) ) . '</button></div>';
+            }
+            if ( $side ) {
+                $side_full = wp_get_attachment_image_url( $side, 'full' );
+                echo '<div class="fjr-card-image"><span>نمای پهلو</span><button type="button" class="fjr-zoom-image" data-full="' . esc_url( $side_full ) . '" aria-label="بزرگ‌نمایی نمای پهلوی رکاب">' . wp_get_attachment_image( $side, 'medium', false, array( 'class' => 'fjr-side-image' ) ) . '</button></div>';
+            }
             echo '</div><h4>' . esc_html( $setting->post_title ) . '</h4>';
             echo '<p>' . esc_html( $code ) . ( $material ? ' · ' . esc_html( $material ) : '' ) . '</p>';
             echo '<p class="fjr-price">' . wp_kses_post( wc_price( $price ) ) . '</p>';
@@ -196,11 +247,13 @@ final class FJR_Plugin {
     }
 
     public function validate_cart_add( $passed, $product_id, $quantity ) {
-        $allowed = get_post_meta( $product_id, '_fjr_allowed_settings', true );
-        if ( ! is_array( $allowed ) || empty( $allowed ) ) { return $passed; }
+        $allowed = $this->get_allowed_setting_ids( $product_id );
+        if ( empty( $allowed ) ) { return $passed; }
         $setting_id = isset( $_POST['fjr_setting_id'] ) ? absint( wp_unslash( $_POST['fjr_setting_id'] ) ) : 0;
-        if ( ! $setting_id || ! in_array( $setting_id, array_map( 'absint', $allowed ), true ) ) {
-            wc_add_notice( 'برای این نگین باید یک رکاب مجاز انتخاب کنید.', 'error' ); return false;
+        // Ring selection is optional; validate only when the customer selected one.
+        if ( ! $setting_id ) { return $passed; }
+        if ( ! in_array( $setting_id, array_map( 'absint', $allowed ), true ) ) {
+            wc_add_notice( 'رکاب انتخاب‌شده برای این نگین مجاز نیست.', 'error' ); return false;
         }
         if ( 'publish' !== get_post_status( $setting_id ) || 'outofstock' === get_post_meta( $setting_id, '_fjr_stock_status', true ) ) {
             wc_add_notice( 'رکاب انتخاب‌شده در حال حاضر قابل سفارش نیست.', 'error' ); return false;
@@ -209,8 +262,8 @@ final class FJR_Plugin {
     }
 
     public function capture_cart_data( $cart_item_data, $product_id, $variation_id ) {
-        $allowed = get_post_meta( $product_id, '_fjr_allowed_settings', true );
-        if ( ! is_array( $allowed ) || empty( $allowed ) || empty( $_POST['fjr_setting_id'] ) ) { return $cart_item_data; }
+        $allowed = $this->get_allowed_setting_ids( $product_id );
+        if ( empty( $allowed ) || empty( $_POST['fjr_setting_id'] ) ) { return $cart_item_data; }
         $id = absint( wp_unslash( $_POST['fjr_setting_id'] ) );
         if ( ! in_array( $id, array_map( 'absint', $allowed ), true ) ) { return $cart_item_data; }
         $cart_product = wc_get_product( $variation_id ? $variation_id : $product_id );
@@ -231,8 +284,22 @@ final class FJR_Plugin {
             if ( isset( $item['fjr_setting_id'], $item['fjr_setting_price'] ) && isset( $item['data'] ) ) {
                 $base = isset( $item['fjr_base_price'] ) ? (float) $item['fjr_base_price'] : (float) $item['data']->get_price( 'edit' );
                 $setting_id = absint( $item['fjr_setting_id'] );
-                $current_setting_price = (float) get_post_meta( $setting_id, '_fjr_price', true );
-                $item['data']->set_price( $base + max( 0, $current_setting_price ) );
+                // Use the price snapshot captured when the item entered the cart.
+                // This keeps cart display, checkout totals and order metadata consistent.
+                $setting_price = isset( $item['fjr_setting_price'] ) ? (float) $item['fjr_setting_price'] : 0;
+                $item['data']->set_price( $base + max( 0, $setting_price ) );
+            }
+        }
+    }
+
+    public function validate_cart_settings() {
+        if ( ! WC()->cart ) { return; }
+        foreach ( WC()->cart->get_cart() as $cart_item ) {
+            if ( empty( $cart_item['fjr_setting_id'] ) ) { continue; }
+            $setting_id = absint( $cart_item['fjr_setting_id'] );
+            if ( 'fjr_setting' !== get_post_type( $setting_id ) || 'publish' !== get_post_status( $setting_id ) || 'outofstock' === get_post_meta( $setting_id, '_fjr_stock_status', true ) ) {
+                wc_add_notice( 'یکی از رکاب‌های انتخاب‌شده دیگر قابل سفارش نیست. لطفاً آن را از سبد خرید حذف کنید و دوباره انتخاب کنید.', 'error' );
+                break;
             }
         }
     }
@@ -253,6 +320,7 @@ final class FJR_Plugin {
         $item->add_meta_data( '_fjr_setting_id', absint( $values['fjr_setting_id'] ), true );
     }
 }
+} // End FJR_Plugin class_exists guard.
 add_action( 'plugins_loaded', function() {
     if ( class_exists( 'WooCommerce' ) ) { FJR_Plugin::instance(); }
 }, 20 );
