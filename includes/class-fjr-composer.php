@@ -72,7 +72,8 @@ final class FJR_Composer {
                 <aside class="fjr-composer-controls">
                     <label>اندازه نگین <output id="fjr-scale-value">25%</output><input id="fjr-gem-scale" type="range" min="5" max="90" value="25"></label>
                     <label>چرخش نگین <output id="fjr-rotate-value">0°</output><input id="fjr-gem-rotate" type="range" min="-180" max="180" value="0"></label>
-                    <label>کج‌کردن نگین <output id="fjr-skew-value">0°</output><input id="fjr-gem-skew" type="range" min="-45" max="45" value="0"></label>
+                    <label>کج‌کردن از پهلو <output id="fjr-skew-value">0°</output><input id="fjr-gem-skew" type="range" min="-45" max="45" value="0"></label>
+                    <label>فشرده‌سازی از بالا <output id="fjr-squash-value">100%</output><input id="fjr-gem-squash" type="range" min="40" max="140" value="100"></label>
                     <p class="fjr-handle-help">دستگیره‌های دور نگین: گوشه‌ها برای تغییر اندازه، دستگیره بالایی برای چرخش و دستگیره کناری برای کج‌کردن.</p>
                     <div class="fjr-control-buttons"><button type="button" class="button" id="fjr-center-gem">مرکز کردن نگین</button><button type="button" class="button" id="fjr-reset-gem">بازنشانی</button></div>
                     <button type="button" class="button button-primary button-large" id="fjr-save-composite" <?php disabled( ! $gem ); ?>>ذخیره پیش‌نمایش این رکاب</button>
