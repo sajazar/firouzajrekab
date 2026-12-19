@@ -325,15 +325,6 @@
     font-size: 19px;
 }
 @media (max-width: 650px) {
-    .fjr-modal-panel > h3 {
-        padding-right: 54px;
-        margin: -35px -3px 18px;
-    }
-    .fjr-close {
-        top: -15px;
-        right: -8px;
-        left: auto;
-    }
     .fjr-cards {
         padding: 8px 6px 5px 14px;
     }
