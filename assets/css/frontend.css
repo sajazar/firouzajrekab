@@ -297,3 +297,13 @@
     white-space: normal;
     overflow-wrap: anywhere;
 }
+
+/* Selected ring price breakdown */
+.fjr-price-breakdown{display:grid;gap:8px;margin-top:12px;padding:14px 16px;border:1px solid #e8dfd4;border-radius:13px;background:linear-gradient(135deg,#fffdfa,#f7f3ed);color:#40382f;box-shadow:0 4px 16px rgba(48,36,22,.045)}
+.fjr-price-breakdown[hidden]{display:none!important}
+.fjr-price-line,.fjr-price-total{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fjr-price-line{font-size:13px;color:#71675c}
+.fjr-price-line strong{color:#40382f;font-weight:700}
+.fjr-price-total{margin-top:4px;padding-top:10px;border-top:1px solid #e5dbce;font-size:15px;font-weight:800;color:#302820}
+.fjr-price-total strong{font-size:18px;color:#8b6842}
+@media(max-width:650px){.fjr-price-breakdown{padding:12px;font-size:12px}.fjr-price-total{font-size:14px}.fjr-price-total strong{font-size:16px}}
