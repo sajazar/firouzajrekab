@@ -261,49 +261,91 @@
     line-height: 1;
 }
 @media (max-width: 650px) {
-    .fjr-cards {
-        min-height: 0;
-        flex: 1 1 auto;
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        scrollbar-gutter: stable;
-        padding: 1px 6px 2px 14px;
-    }
-    .fjr-selected-summary {
-        grid-template-columns: 86px minmax(0, 1fr);
-        gap: 7px;
-        padding: 10px 36px 10px 9px;
-    }
-    .fjr-selected-summary .fjr-summary-zoom {
-        width: 86px !important;
-    }
-    .fjr-selected-summary .fjr-summary-zoom img {
-        height: 72px;
-    }
-    .fjr-selected-summary .fjr-summary-copy {
-    grid-column: 4;
-    grid-row: 1;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 6px 12px;
-    min-width: 0;
-    max-width: 100%;
-    margin: 0;
-    padding-left: 3px;
-    text-align: right;
-    white-space: normal;
-    overflow-wrap: anywhere;
-}
 
-/* Selected ring price breakdown */
-.fjr-price-breakdown{display:grid;gap:8px;margin-top:12px;padding:14px 16px;border:1px solid #e8dfd4;border-radius:13px;background:linear-gradient(135deg,#fffdfa,#f7f3ed);color:#40382f;box-shadow:0 4px 16px rgba(48,36,22,.045)}
-.fjr-price-breakdown[hidden]{display:none!important}
-.fjr-price-line,.fjr-price-total{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.fjr-price-line{font-size:13px;color:#71675c}
-.fjr-price-line strong{color:#40382f;font-weight:700}
-.fjr-price-total{margin-top:4px;padding-top:10px;border-top:1px solid #e5dbce;font-size:15px;font-weight:800;color:#302820}
-.fjr-price-total strong{font-size:18px;color:#8b6842}
-@media(max-width:650px){.fjr-price-breakdown{padding:12px;font-size:12px}.fjr-price-total{font-size:14px}.fjr-price-total strong{font-size:16px}}
+/* Requested modal positioning and scrolling refinements — v0.1.7 */
+.fjr-modal-panel {
+    overflow: visible;
+}
+.fjr-close {
+    top: -21px;
+    right: -21px;
+    left: auto;
+}
+.fjr-modal-panel > h3 {
+    padding-right: 54px;
+    margin: -44px -3px 22px;
+}
+.fjr-cards {
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    padding: 8px 6px 5px 14px;
+}
+.fjr-price-breakdown {
+    display: grid;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 20px;
+    border: 1px solid #cccccc38;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #f3fbf5 0%, #ddf3d652 58%, #f8fcf8 100%);
+    color: #34443a;
+    box-shadow: 0 7px 22px rgba(49, 91, 62, .07);
+}
+.fjr-price-breakdown[hidden] { display: none !important; }
+.fjr-price-line,
+.fjr-price-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.fjr-price-line {
+    color: #65756a;
+    font-size: 13px;
+}
+.fjr-price-line strong {
+    color: #35483a;
+    font-weight: 700;
+}
+.fjr-price-total {
+    margin-top: 3px;
+    padding: 13px 14px;
+    border: 1px solid rgba(115, 158, 125, .18);
+    border-radius: 11px;
+    background: rgba(255, 255, 255, .72);
+    color: #2f4735;
+    font-size: 15px;
+    font-weight: 800;
+}
+.fjr-price-total strong {
+    color: #287044;
+    font-size: 19px;
+}
+@media (max-width: 650px) {
+    .fjr-modal-panel > h3 {
+        padding-right: 54px;
+        margin: -35px -3px 18px;
+    }
+    .fjr-close {
+        top: -15px;
+        right: -8px;
+        left: auto;
+    }
+    .fjr-cards {
+        padding: 8px 6px 5px 14px;
+    }
+    .fjr-price-breakdown {
+        padding: 16px;
+        gap: 9px;
+    }
+    .fjr-price-total {
+        padding: 11px 12px;
+        font-size: 14px;
+    }
+    .fjr-price-total strong {
+        font-size: 17px;
+    }
+}
