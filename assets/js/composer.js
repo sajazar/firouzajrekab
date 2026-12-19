@@ -2,7 +2,7 @@
 'use strict';
 $(function(){
  var canvas=document.getElementById('fjr-composer-canvas');if(!canvas)return;
- var ctx=canvas.getContext('2d'),gem=null,ring=null,x=450,y=325,scale=25,rotation=0,skew=0,mode='',offsetX=0,offsetY=0,startScale=25,startSkew=0,startPoint=null;
+ var ctx=canvas.getContext('2d'),gem=null,ring=null,x=450,y=325,scale=25,rotation=0,skew=0,squash=100,mode='',offsetX=0,offsetY=0,startScale=25,startSkew=0,startPoint=null;
  var $select=$('#fjr-composer-setting'),$status=$('#fjr-composer-status'),$preview=$('#fjr-saved-preview'),$save=$('#fjr-save-composite');
  function image(src,done){var im=new Image();im.onload=function(){done(im);};im.onerror=function(){$status.text('بارگذاری تصویر ناموفق بود.');};im.src=src;}
  function fit(im,mw,mh){var k=Math.min(mw/im.width,mh/im.height);return{w:im.width*k,h:im.height*k};}
@@ -10,22 +10,23 @@ $(function(){
  function draw(editor){
   ctx.clearRect(0,0,canvas.width,canvas.height);
   if(ring){var r=fit(ring,850,590);ctx.drawImage(ring,(900-r.w)/2,(650-r.h)/2,r.w,r.h);}
-  if(gem){var b=gemBox();ctx.save();ctx.translate(x,y);ctx.rotate(rotation*Math.PI/180);ctx.transform(1,0,Math.tan(skew*Math.PI/180),1,0,0);ctx.drawImage(gem,-b.w/2,-b.h/2,b.w,b.h);ctx.restore();
+  if(gem){var b=gemBox();ctx.save();ctx.translate(x,y);ctx.rotate(rotation*Math.PI/180);ctx.scale(1,squash/100);ctx.transform(1,0,Math.tan(skew*Math.PI/180),1,0,0);ctx.drawImage(gem,-b.w/2,-b.h/2,b.w,b.h);ctx.restore();
    if(editor){ctx.save();ctx.translate(x,y);ctx.rotate(rotation*Math.PI/180);ctx.strokeStyle='#b17b3d';ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.strokeRect(-b.w/2,-b.h/2,b.w,b.h);ctx.setLineDash([]);var pts=[[-b.w/2,-b.h/2],[b.w/2,-b.h/2],[b.w/2,b.h/2],[-b.w/2,b.h/2]];pts.forEach(function(p){ctx.beginPath();ctx.arc(p[0],p[1],7,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.stroke();});ctx.beginPath();ctx.moveTo(0,-b.h/2);ctx.lineTo(0,-b.h/2-34);ctx.stroke();ctx.beginPath();ctx.arc(0,-b.h/2-34,7,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(b.w/2+26,0,7,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.stroke();ctx.restore();}
   }
   if(!ring){ctx.fillStyle='#777';ctx.font='22px sans-serif';ctx.textAlign='center';ctx.fillText('برای شروع، رکاب را انتخاب کنید',450,325);}
  }
  function loadRing(){var o=$select.find(':selected'),u=o.data('top')||'';ring=null;if(!u){draw(true);$status.text('برای این رکاب تصویر نمای بالا ثبت نشده است.');return;}image(u,function(im){ring=im;x=450;y=325;draw(true);$status.text('');});}
- function loadGem(src){image(src,function(im){gem=im;x=450;y=325;scale=25;rotation=0;skew=0;syncControls();draw(true);$status.text('نگین انتخاب شد؛ با دستگیره‌های اطراف آن اندازه، زاویه و کجی را تنظیم کنید.');});}
- function syncControls(){$('#fjr-gem-scale').val(scale);$('#fjr-scale-value').text(Math.round(scale)+'%');$('#fjr-gem-rotate').val(rotation);$('#fjr-rotate-value').text(Math.round(rotation)+'°');$('#fjr-gem-skew').val(skew);$('#fjr-skew-value').text(Math.round(skew)+'°');}
+ function loadGem(src){image(src,function(im){gem=im;x=450;y=325;scale=25;rotation=0;skew=0;squash=100;syncControls();draw(true);$status.text('نگین انتخاب شد؛ با دستگیره‌های اطراف آن اندازه، زاویه و کجی را تنظیم کنید.');});}
+ function syncControls(){$('#fjr-gem-scale').val(scale);$('#fjr-scale-value').text(Math.round(scale)+'%');$('#fjr-gem-rotate').val(rotation);$('#fjr-rotate-value').text(Math.round(rotation)+'°');$('#fjr-gem-skew').val(skew);$('#fjr-skew-value').text(Math.round(skew)+'°');$('#fjr-gem-squash').val(squash);$('#fjr-squash-value').text(Math.round(squash)+'%');}
  $('#fjr-gem-upload').on('click',function(e){e.preventDefault();var f=wp.media({title:'انتخاب تصویر PNG نگین',button:{text:'استفاده از نگین'},multiple:false,library:{type:'image'}});f.on('select',function(){var a=f.state().get('selection').first().toJSON();if(a.mime!=='image/png'){$status.text('لطفاً تصویر PNG شفاف انتخاب کنید.');return;}loadGem(a.url);});f.open();});
  function updateSavedPreview(url){$preview.empty();if(url){$('<img>',{src:url+'?v='+Date.now(),alt:'پیش‌نمایش ذخیره‌شده'}).appendTo($preview);$preview.attr('aria-live','polite');}}
  $select.on('change',function(){loadRing();var u=$select.find(':selected').attr('data-saved')||'';updateSavedPreview(u);});
  $('#fjr-gem-scale').on('input',function(){scale=Number(this.value);syncControls();draw(true);});
  $('#fjr-gem-rotate').on('input',function(){rotation=Number(this.value);syncControls();draw(true);});
  $('#fjr-gem-skew').on('input',function(){skew=Number(this.value);syncControls();draw(true);});
+ $('#fjr-gem-squash').on('input',function(){squash=Number(this.value);syncControls();draw(true);});
  $('#fjr-center-gem').on('click',function(){x=450;y=325;draw(true);});
- $('#fjr-reset-gem').on('click',function(){scale=25;rotation=0;skew=0;x=450;y=325;syncControls();draw(true);});
+ $('#fjr-reset-gem').on('click',function(){scale=25;rotation=0;skew=0;squash=100;x=450;y=325;syncControls();draw(true);});
  function point(e){var r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}
  function localPoint(p){var a=-rotation*Math.PI/180,dx=p.x-x,dy=p.y-y;return{x:dx*Math.cos(a)-dy*Math.sin(a),y:dx*Math.sin(a)+dy*Math.cos(a)};}
  canvas.addEventListener('pointerdown',function(e){if(!gem)return;var p=point(e),b=gemBox(),lp=localPoint(p),top=-b.h/2-34,right=b.w/2+26;
